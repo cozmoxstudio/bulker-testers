@@ -60,7 +60,7 @@ on:
         description: "Model: sonnet, opus, haiku (cheapest) or a full Claude id. With llm_base_url, the provider's model name. codex or codex:<model>: Codex CLI instead of Claude Code, on every platform, key in the OPENAI_API_KEY secret. gemini or gemini:<model>: Gemini CLI instead of Claude Code, on every platform, key in the GEMINI_API_KEY secret. opencode:<provider>/<model>: OpenCode, on every platform, key in the LLM_API_KEY secret"
         default: sonnet
       llm_base_url:
-        description: "Optional: custom API base URL, key in the LLM_API_KEY secret — an Anthropic-compatible API for Claude Code (OpenRouter, DeepSeek, Kimi, GLM...), or Azure OpenAI / an OpenAI Responses-compatible URL when model is codex:<model>: docs/cheaper-models.md"
+        description: "Optional: custom API base URL, key in the LLM_API_KEY secret â an Anthropic-compatible API for Claude Code (OpenRouter, DeepSeek, Kimi, GLM...), or Azure OpenAI / an OpenAI Responses-compatible URL when model is codex:<model>: docs/cheaper-models.md"
         default: ""
       block_hosts:
         description: Hosts the app must not reach during tests (analytics, ads), space-separated
@@ -400,51 +400,6 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash scripts/android/run_agent.sh
-      # Error text only: for a run whose agent stopped on an API or model error.
-      # Prints the result field of results/agent-output.json and nothing else.
-      - name: Agent error text (error field only)
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json, pathlib
-          p = pathlib.Path("results/agent-output.json")
-          if not p.exists():
-              print("no agent-output.json")
-              raise SystemExit(0)
-          try:
-              d = json.loads(p.read_text().splitlines()[0] or "{}")
-          except Exception:
-              print("unreadable agent-output.json")
-              raise SystemExit(0)
-          print("subtype:", d.get("subtype"))
-          if d.get("is_error") or d.get("subtype") != "success":
-              print("error:", str(d.get("result"))[:800])
-          else:
-              print("agent reported success; error field not printed")
-          PY
-
-      # Error text only: for a run whose agent stopped on an API or model error.
-      # Prints the result field of results/agent-output.json and nothing else.
-      - name: Agent error text (error field only)
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json, pathlib
-          p = pathlib.Path("results/agent-output.json")
-          if not p.exists():
-              print("no agent-output.json")
-              raise SystemExit(0)
-          try:
-              d = json.loads(p.read_text().splitlines()[0] or "{}")
-          except Exception:
-              print("unreadable agent-output.json")
-              raise SystemExit(0)
-          print("subtype:", d.get("subtype"))
-          if d.get("is_error") or d.get("subtype") != "success":
-              print("error:", str(d.get("result"))[:800])
-          else:
-              print("agent reported success; error field not printed")
-          PY
 
       # Counts, durations, hashes and step ids only: no text of the app, no typed text
       - name: Replays, public (replay_traces)
