@@ -400,6 +400,28 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 127.0.0.1
           script: bash scripts/android/run_agent.sh
+      # Error text only: for a run whose agent stopped on an API or model error.
+      # Prints the result field of results/agent-output.json and nothing else.
+      - name: Agent error text (error field only)
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("results/agent-output.json")
+          if not p.exists():
+              print("no agent-output.json")
+              raise SystemExit(0)
+          try:
+              d = json.loads(p.read_text().splitlines()[0] or "{}")
+          except Exception:
+              print("unreadable agent-output.json")
+              raise SystemExit(0)
+          print("subtype:", d.get("subtype"))
+          if d.get("is_error") or d.get("subtype") != "success":
+              print("error:", str(d.get("result"))[:800])
+          else:
+              print("agent reported success; error field not printed")
+          PY
 
       # Error text only: for a run whose agent stopped on an API or model error.
       # Prints the result field of results/agent-output.json and nothing else.
